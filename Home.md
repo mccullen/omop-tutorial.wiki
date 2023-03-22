@@ -1,15 +1,10 @@
 Welcome to the omop-tutorial wiki!
-
-
-
-There are two main tutorials in this wiki:
-- [User Tutorial](user-tutorial): This will teach you what is contained in the cTAKES download and how to use
-it.
-- [Developer Tutorial](Developer-Tutorial): This will teach you how to extend and develop against cTAKES. It will
-walk you through a series of concrete examples contained in this repository so you can easily
-follow along.
-
-Also, if you are relitavely new to UIMA and cTAKES, check out the [Introduction](introduction). That page is
-a brief overview of the most popular UIMA and cTAKES jargon that many tutorials and guides
-presume that you already know, which can be frustrating if you don't. If you do not know what
-I mean by AE, CC, CR, CAS, UIMA Pipeline, UIMA Type, or UIMA Component, check out that guide.
+- [Introduction](Introduction): This section will provide context and necessary background knowledge, which I recommend if you are unfamiliar with OMOP/OHDSI and common data models generally.
+This section will focus on 
+  - **What** a common data model (CDM) and related terms/concepts mean (models, ETL, etc.)
+  - **Why** you may want to use a CDM
+  - The OMOP CDM
+  - ODHSI and it's community
+- [OMOP CDM Tutorial](OMOP-CDM-Tutorial): This will teach you how to download the OMOP CDM and populate it with the standardized vocabularies and synthetic patient data.
+- [ETL Tutorial](ETL-Tutorial): This will teach you how to transform a health database into the OMOP CDM and go over useful software tools that can help
+with this process
