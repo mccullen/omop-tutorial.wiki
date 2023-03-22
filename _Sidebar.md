@@ -1,10 +1,4 @@
 # Menu
-- 
-
-* [Home](Home)
-* [Introduction](Introduction)
-* [User Tutorial](User-Tutorial)
-* [Developer Tutorial](Developer-Tutorial)
-* [References](References)
-
-
+- [Home](Home)
+- [Introduction](Introduction)
+- [OMOP CDM Tutorial](OMOP-CDM-Tutorial)
