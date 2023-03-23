@@ -9,12 +9,23 @@ To learn about
 - Observational Health Data Sciences and Informatics (OHDSI) and it's community
 
 ## Why CDMs, the OMOP CDM, and ODHSI?
-I'm going to kick off this section with a brief overview of the benefits of using the OMOP CDM and becoming part of the OHDSI community
-to motivate you to continue to learn more about it and possibly contribute. The ODHSI community, tools, and standards are widely used across the healthcare industry
-for structuring and analyzing data to improve patient care.
+Observational health databases were optomized for different purposes. Some are optomized for clinical practice while others are optomized for
+administrative claims. As a result, they have different structures and use different medical vocabularies, making it difficult to analyze 
+in a reliable, consistent, and efficient manner. This makes it harder to answer critical questions through secondary analytics such as
+- Which treatments are most effective?
+- How probable is this drug is to have an adverse effect?
+- How probable is it that this patient will develop a disease?
+
+![ODHSI Collaborators](images/collaborators.png "ODHSI Collaborators")
+[source](https://www.ohdsi.org/who-we-are/collaborators/)
+
+The ODHSI community, tools, and standards are widely used across the international healthcare industry
+for structuring and analyzing data from disperate sources to improve patient care.
 
 Here are the benefits of the OMOP CDM and ODHSI:
-- **Analytic Tools**: The OMOP CDM is supported by a wide range of open source [software tools](https://www.ohdsi.org/software-tools/) developed by the ODHSI community.
+- **Analytic Tools**: The OMOP CDM is supported by a wide range of open source [software tools](https://www.ohdsi.org/software-tools/) developed by the ODHSI community. Among other
+things, these tools are to ensure data quality and characterization, medical product safety surveillance, comparative effectiveness, quality of care, and patient-level
+predictive modeling.
   - **Atlas**: Web-based interface that allows you to explore, analyze, and conduct research experiments on your OMOP CDM data sources.
     - [Demo](https://atlas-demo.ohdsi.org/#/home)
   - **HADES**: R Packages for complete observational studies for population characterization, population-level effect estimation, and patient-level prediction
@@ -28,6 +39,13 @@ Here are the benefits of the OMOP CDM and ODHSI:
 processes among disperate data sources. This improves data quality and interoperablity.
 - **Efficiency**: The same data analysis pipeline can be run on each data source. Access to the ODHSI software tools and community and the improved data 
 quality and interoperability also makes research and analysis more efficient and reliable.
+- **Community**: The ODHSI community is active and transparent and willing to help.
+  - Workgroups
+  - Public Weekly Meetings
+  - Forums
+  - Microsoft Teams Channels
+
+These benefits are all ultimately aimed at improving patient care through reliable evidence-based research and improved data quality and interoperability. 
 
 ## Models
 ### Model Representation
