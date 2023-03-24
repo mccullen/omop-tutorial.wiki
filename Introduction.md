@@ -70,7 +70,7 @@ instances that participate in that form.
 ### Model Representation
 Models can be represented as tables in a database. See the image below
 
-### Model Relationships and Schemas
+### Model Relationships, Schemas, and Reference Tables
 Models can be related to each other. A **schema** is a set of models and their relationships.
 
 For example, a person can have zero or many drug exposures. In our examples, the drug model is referring to a patient's drug exosure, not merely a particular drug. Hence,
@@ -82,6 +82,14 @@ but essentially the crows foot represents "many", the "o" represents zero, and t
 
 To implement this ER diagram using tables in a database, you would just add id columns to the tables and link the **child** (drug) to the **parent** with 
 a **forign key** (the person_id in the drug table). 
+
+#### Reference Tables
+A **reference table** or **lookup table** contains an enumeration of valid values for other tables to reference (via a foreign key).
+
+The reasons you may choose to do this in a database are to
+- **Save memory**: Only need to store NDC code description once no matter how many times it is referenced in the drug table
+- **Improve Data Integrity**: You can constrain the valid ndc_code values in the drug table to only those in the ndc table and cause an error if someone attempts to add an invalid value
+
 
 ### Model Definition
 Defining a model is subjective and it is a design question. You will need to answer these questions
