@@ -1,5 +1,10 @@
-- Start out by giving you info on **why** to motivate you to want to learn more
-- Then steps back to provide background knowledge and context for the other tutorials
+This is a basic introduction to provide the context and necessary background
+knowledge for understanding OMOP/ODHSI and common dadta models generally.
+This section will focus on 
+  - **What** a common data model (CDM) and related terms/concepts mean (models, ETL, etc.)
+  - **Why** you may want to use a CDM
+  - The OMOP CDM
+  - ODHSI and it's community
 
 # Objectives
 To learn about
@@ -7,6 +12,26 @@ To learn about
 - Common Data Models (CDMs)
 - Observable Medical Outcomes Partnership (OMOP) and the OMOP CDM
 - Observational Health Data Sciences and Informatics (OHDSI) and it's community
+
+# Table of contents
+
+- [Objectives](#objectives)
+  - [Why CDMs, the OMOP CDM, and ODHSI?](#why-cdms-the-omop-cdm-and-odhsi)
+  - [Models](#models)
+    - [Model Classes](#model-classes)
+    - [Model Objects](#model-objects)
+    - [Model Representation](#model-representation)
+    - [Model Relationships, Schemas, and Reference Tables](#model-relationships-schemas-and-reference-tables)
+      - [Reference Tables](#reference-tables)
+    - [Model Definition](#model-definition)
+    - [Non-Standard Data Models and Problems](#non-standard-data-models-and-problems)
+  - [Common Data Models (CDMs) and their Benefits](#common-data-models-cdms-and-their-benefits)
+    - [CDM Problems](#cdm-problems)
+  - [Extract, Transform, Load (ETL)](#extract-transform-load-etl)
+    - [ETL Design Considerations](#etl-design-considerations)
+  - [Observable Medical Outcomes Partnership (OMOP)](#observable-medical-outcomes-partnership-omop)
+    - [The OMOP CDM](#the-omop-cdm)
+  - [Observational Health Data Sciences and Informatics (OHDSI)](#observational-health-data-sciences-and-informatics-ohdsi)
 
 ## Why CDMs, the OMOP CDM, and ODHSI?
 Observational health databases were optomized for different purposes. Some are optomized for clinical practice while others are optomized for
