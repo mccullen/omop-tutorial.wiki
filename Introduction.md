@@ -11,7 +11,7 @@ To learn about
 - Models
 - Common Data Models (CDMs)
 - Observable Medical Outcomes Partnership (OMOP) and the OMOP CDM
-- Observational Health Data Sciences and Informatics (OHDSI) and it's community
+- Observational Health Data Sciences and Informatics (OHDSI) and its community
 
 # Table of contents
 
@@ -41,7 +41,7 @@ in a reliable, consistent, and efficient manner. This makes it harder to answer 
 - How probable is it that this patient will develop a disease?
 
 The ODHSI community, tools, and standards are widely used across the international healthcare industry
-for structuring and analyzing data from disperate sources to improve patient care.
+for structuring and analyzing data from disparate sources to improve patient care.
 ![ODHSI Collaborators](images/collaborators.png "ODHSI Collaborators")
 [source](https://www.ohdsi.org/who-we-are/collaborators/)
 
@@ -54,12 +54,11 @@ predictive modeling.
   - **HADES**: R Packages for complete observational studies for population characterization, population-level effect estimation, and patient-level prediction
   - **Data Quality Dashboard**: An interfase that provides a data quality assessment of your CDM.
     - [Demo](https://data.ohdsi.org/DataQualityDashboard/)
-- **Reproducability**: You can easily reproduce the same research on any source that also implements the CDM to improve its reliabilty. 
-- **Reliability**: Reliability is improved when you can reproduce and test your results on other data sets and get support from the ODHSI tools and community.
+- **Reproducability**: Reproduce studies on any source implementing the OMOP CDM
+- **Reliability**: Reproducibility makes your results more reliable
 - **Data Quality**: Consistent data definitions and validation rules
 - **Interoperability**: Data can be more easily shared among other users of the CDM. 
-- **Standardization**: Data models are the same across CDM data sources and medical vocabularies are mapped to a standard to promote consistent guidelines and 
-processes among disperate data sources. This improves data quality and interoperablity.
+- **Standardization**: Consistent guidelines and rules for representing medical concepts, vocabularies, and data models among disparate data sources. This improves data quality and interoperablity.
 - **Efficiency**: The same data analysis pipeline can be run on each data source. Access to the ODHSI software tools and community and the improved data 
 quality and interoperability also makes research and analysis more efficient and reliable.
 - **Community**: The ODHSI community is active and transparent and willing to help.
@@ -140,7 +139,7 @@ Without a standard, you run into many problemns
 
 ## Common Data Models (CDMs) and their Benefits
 But what if everyone defined their models the same way? This would have many benefits which we have already discussed. Briefly, 
-- **Efficiency**: You can run the same data analytics pipeline on disperate data sources
+- **Efficiency**: You can run the same data analytics pipeline on disparate data sources
 - **Repeatability**: Anyone implementing the CDM can repeat your study.
 - **Iteroperability**: You can easily share your data since it shares the same format and uses the same vocab.
 - **Analytic Tools**: You can use and distribute software tools that work with the CDM
@@ -180,11 +179,11 @@ There are many design considerations for implementing an ETL process
 With that background knowledge out of the way, we can finally begin to discuss OMOP. 
 OMOP was a project started in 2008 as a public-private effort between the FDA, NIH,
 and Pharmaceutical Research and Manufacturs of America (PhRMA) to establish a method
-of making drug safety observations from disperate data sources. When funding ended
+of making drug safety observations from disparate data sources. When funding ended
 in 2013, the effort was continued under ODHSI.
 
 ### The OMOP CDM
-As you now understand, a CDM can help with handling data from disperate sources.
+As you now understand, a CDM can help with handling data from disparate sources.
 By developing a CDM and converting each source to it using an ETL process,
 they could have a consistent, efficient, and reliable data analytics process.
 

@@ -62,7 +62,7 @@ Okay. Now that we have our OMOP CDM playground set up, let's play.
 The OMOP models are divided into 6 categories, as you can see in this overview
 of the model that is frequently presented.
 
-!TODO
+![OMOP CDM](images/omop-cdm.png)
 
 There are a few things I want to emphasize here
 - Each of these tables has a pre-defined set of columns (not shown)
@@ -77,6 +77,8 @@ for more information (conventions, details, etc.)
 ### Standardized Clinical Data Tables
 The clinical data tables consist of the person table and the primary clinical **events** they undergo. 
 
+![OMOP Standard Clinical Data Tables](images/std-clinical.png)
+
 #### Clinical Events and Person Tables and their Relationship
 There is a one to many relationship between the person table and the clinical events
 tables. That is, each person can have one or many clinical events. Thus, each 
@@ -84,6 +86,8 @@ clinical event table has a person_id field linking back to the person (or some
 intermediate table that then links to the person). This is why OMOP is considered
 a **person-centric** data model. Many of the tables in other groups also link
 back to the person.
+
+![Person Centric ER Diagram](images/person-centric.png)
 
 There is also a one to many relationship between some of the clinical events and
 the visit_occurrence table. For example, a single visit can have many 
