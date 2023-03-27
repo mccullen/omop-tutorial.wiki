@@ -1,7 +1,45 @@
+The overall objective of this tutorial is to get you familiar with the OMOP CDM. It will not cover 
+how to set up observational studies or research. It is focused on the tables, columns, schema, and 
+standardized vocabulary of the CDM. This is a hands on tutorial, so you will not just be reading, but
+actually performing queries against a (synthetic) CDM database instance. 
+
+# Objectives
 - Use some OMOP open source software tools
 - Create your own OMOP CDM playground in a database with synthetic data
-- Purpose is to get you familiar with CDM and how to navigate, not how to do any sort of observational
+- Get familiar with CDM and how to navigate, not how to do any sort of observational
 study
+- Understand the basic schema of the OMOP CDM, specifically the Concept table
+and how it relates to other tables
+
+# Table of contents
+
+- [Prerequisites](#prerequisites)
+- [Setup Native Database](#setup-native-database)
+  - [Generate Synthetic Data](#generate-synthetic-data)
+  - [Create and Populate Native Tables](#create-and-populate-native-tables)
+- [Setup CDM Database](#setup-cdm-database)
+  - [Create CDM Tables](#create-cdm-tables)
+  - [Populate Standardized Vocabulary CDM Tables](#populate-standardized-vocabulary-cdm-tables)
+  - [Populate Event Tables using Synthetic Data in the Native Tables](#populate-event-tables-using-synthetic-data-in-the-native-tables)
+- [OMOP CDM Tables](#omop-cdm-tables)
+  - [Standardized Clinical Data Tables](#standardized-clinical-data-tables)
+    - [Clinical Events and Person Tables and their Relationship](#clinical-events-and-person-tables-and-their-relationship)
+    - [References to Clinical Event Tables](#references-to-clinical-event-tables)
+  - [Standardized Vocabularies](#standardized-vocabularies)
+    - [The Concept Table](#the-concept-table)
+      - [The concept_id Field](#the-concept_id-field)
+      - [The domain_id Field](#the-domain_id-field)
+      - [The Standard Concept Field](#the-standard-concept-field)
+      - [The vocabulary_id Field](#the-vocabulary_id-field)
+      - [The concept_code Field](#the-concept_code-field)
+      - [The concept_class_id Field](#the-concept_class_id-field)
+      - [The valid_start_date, valid_end_date, and invalid_reason Fields](#the-valid_start_date-valid_end_date-and-invalid_reason-fields)
+      - [Other Things to Know about the Concept Table](#other-things-to-know-about-the-concept-table)
+      - [Custom Concepts](#custom-concepts)
+      - [Concept Table Summary](#concept-table-summary)
+    - [Concept Relationship](#concept-relationship)
+    - [Concept Ancestor](#concept-ancestor)
+- [Conclusion](#conclusion)
 
 ## Prerequisites
 - RStudio
@@ -93,7 +131,7 @@ The standardized vocabularies are the **only** tables that come populated throug
 the Athena download link. Probably **the most important table to understand is the concept table**. If you can understand it and its relationship to other tables, 
 the rest of the CDM begins to make sense. 
 
-### The Concept Table
+#### The Concept Table
 To understand the concept table, let's revisit our query where we get the list of conditions for patient 728.
 
 ```sql
@@ -140,12 +178,12 @@ ORDER BY condition_start_datetime;
 I put a brief description of each field in the concept table in the comments, but
 each merits digging a little deeper.
 
-#### The concept_id Field
+##### The concept_id Field
 The concept_id field is a unique identifier for the concept. This is **guaranteed**
 to NEVER change even as the OMOP CDM continues to evolve. concept_id 439777
 is for the SNOMED 271737000 code for Anemia and it always will be. 
 
-### The domain_id Field
+##### The domain_id Field
 The domain_id field is a foreign key to the domain table. This contains a pre-populated (from the Athena download) list
 of the valid domains you can use for each concept. It basically just tells you which column or table this concept is referenced from.
 
@@ -159,10 +197,13 @@ This column should therefore only reference columns within that domain. Hence, i
 in the "Condition" domain when we joined to the concept table using the **condition**_concept_id. Just note that the domain_id
 is not necessarily a verbatim fill-in for the asterisk, but you should be able to figure it out. 
 
-So what are these other {domain}_concept_id columns? In the condition_occurrence table, we also see the following
-- condition_type_concept_id
-- condition_status_concept_id
-- condition_source_concept_id
+So what are these other {domain}_concept_id columns? These fields are used to get other concepts related to the condition occurrence. 
+In total, the condition_occurrence 
+table references the concept table for 4 distinct concepts via a foreign key to the concept table
+1. **condition_concept_id**: Condition (Multiple myeloma, Concussion injury of brain, etc.)
+2. **condition_status_concept_id**: Status (admitting diagnosis, final diagnosis, etc.)
+3. **condition_type_concept_id**: Type (inpatient, outpatient)
+4. **condition_source_concept_id**: Source Condition (The condition as recorded in the source (native) database)
 
 Let's have a look at these one by one. The condition_source_concept_id is a special case that we will address later. For now,
 we will just consider the first two.
@@ -228,7 +269,7 @@ However, in my case, they linked to the "Metadata" domain and the concept_id is 
 concept_name is "No matching concept". This just means that this concept is not in the concept
 table or our source data does not have this information so we just map to nothing. 
 
-#### The Standard Concept Field
+##### The Standard Concept Field
 The standard concept field is used to indicate whether this concept is considered
 "standard". The purpose of this field is to get the benefits of **standardization**
 we discussed in the introduction, namely improving data quality and interoperability
@@ -310,7 +351,7 @@ FROM cdm.CONDITION_OCCURRENCE AS co
 WHERE co.condition_concept_id <> co.condition_source_concept_id
 ```
 
-### The vocabulary_id Field
+##### The vocabulary_id Field
 The vocabulary_id field is a foreign key to the Vocabulary reference table. This contains a pre-populated (from the Athena download) list
 of the valid vocabularies you can use for each concept. Notice this is not limited to medical vocabularies. The vocabulary just
 indicates from which source the Concept has been adapted, whether it be a medical vocabulary like SNOMED or elsewhere. 
@@ -337,7 +378,7 @@ GROUP BY domain_id, vocabulary_id
 ORDER BY domain_id, COUNT(*) DESC;
 ```
 
-#### The concept_code Field
+##### The concept_code Field
 The concept_code field is the code for the concept as it is represented in the
 vocabulary (there is a vocabulary_id field that tells you which vocabulary
 the code resides in). 
@@ -358,11 +399,11 @@ GROUP BY concept_code
 HAVING COUNT(*) > 1;
 ```
 
-### The concept_class_id Field
+##### The concept_class_id Field
 The concept_class_id field is a foreign key to the concept_class reference table. This contains a pre-populated (from the Athena download) list
 of the valid classification groups within each vocabulary. For example, "7 char billing code" (for ICD) or "Clinical Finding" for SNOMED. 
 
-#### The valid_start_date, valid_end_date, and invalid_reason Fields
+##### The valid_start_date, valid_end_date, and invalid_reason Fields
 Remember the **important note** I made in the standard_concept section that that the value of that column can change with new releases? 
 In other words, the standard can be updated. The purpose of these final fields is to track these updates. 
 
@@ -374,7 +415,75 @@ meaning it is valid until it becomes depreciated.
   - **'U'**: Replaced with and update
   - **NULL**: The concept is still valid (valid_end_date has the default value)
 
-## Concept Relationship
+##### Other Things to Know about the Concept Table
+We have looked at a few concepts specifically for the condition_occurrence table. But a concept is much broader than that. If you have
+a look at the other clinical event tables, they will reference the concept table for concepts related to their respective domain. 
+However, concepts are even broader than clinical events. 
+
+Have a look at the person table. There is a gender_concept_id that points to standard concepts in the "gender" domain. There is also
+the gender_source_concept_id which, as you should know now, points to the non-standard gender as it is represented in the native
+database. 
+
+Basically, the concept table is [One True Lookup Table](https://oracle-base.com/articles/misc/one-true-lookup-tables-otlt). That is,
+it is a massive lookup table consisting of all possible property values for the concept reference fields (foreign keys to the concept
+table). Sometimes this design is considered an "anti-pattern", but it is what allows for **extendability** through the addition
+of custom concepts.
+
+##### Custom Concepts
+What if there is a concept you want to represent, but it is not contained within the concept table. Say, for example, 
+you want to track a source condition (one in the native database) that is not listed in the concept table. Or say
+there is a column on your native patient table that is not on the CDM person table.
+
+The process for doing this is simple. Just insert it into the table with a concept_id greater than 2 billion and reference it
+from one of the clinical event tables. 
+Why greater than 2B? Because ODHSI is constantly updating the standard and could add new concepts in the future. The concepts_ids <= 2B
+are reserved for their additions.
+
+After you have added your custom concept, now you can create a record in one of the clinical event tables that references it.
+For example, if you added a new condition, you could insert a condition_occurrence record that uses the source_condition_concept_id
+field as the native non-standard represention of the concept. 
+
+**Important Note**: Some custom concepts may not be temporal so they wouldn't have a start_date or end_date. For example, 
+say you were tracking "religion". This is not a field on the person table so you would have to track it on one of the
+clinical event tables, all of which have at least a required start_date. In this case, you would probably track it under
+the observation table and would have to come up with a convention for what to put for the start_date in such instances. 
+Alternatives to consider are
+- First encounter start date
+- First observation period start date
+- A number outside the range of data ('1900-01-01' for start_date, '2099-12-31' for end_date)
+
+Now you have effectively extended the concept table **without altering the CDM schema**. Instead of altering the schema 
+(by adding another column to one of the tables to capture the variable you want),
+you inserted a row into the concept table and referenced it from a clinical event table. 
+Since you did not change the schema, ODHSI software tools such as Atlas will be able to see it and you are 
+completely complient with the CDM. 
+
+**Important Note**: You may need to add a record to concept_relationship in addition to concept in order to map
+it to the standard (if you can) and establish any other critical relationships. We will go over the concept_relationship
+table more later.
+
+##### Concept Table Summary
+Okay. Let's summarize what we have learned so far.
+
+- The concept table contains the set of all possible property values for concept reference fields
+(foreign keys to the concept table). 
+- It is basically [One True Lookup Table](https://oracle-base.com/articles/misc/one-true-lookup-tables-otlt).
+that contains mostly medical vocabulary codes, but also has other things (gender, ethnicity, etc.). 
+- It is often referenced multiple times by other tables, with the domain_id field being used to distinguish
+between the types of lookup data (condition, procedure, drug, etc.).
+- It references other reference tables
+  - Domain: Lists valid column names for columns referencing the Concept table
+    - Condition, condition status, condition type, procedure, drug, etc.
+  - Vocabulary: Lists valid vocabularies
+    - ICD, SNOMED, RxNorm etc.
+  - Concept Class: Lists valid classification groups within each vocabulary
+    - 7 char billing code (for ICD), Clinical Finding (for SNOMED)
+- You can add custom concepts to the concept table by giving them a concept_id > 2B
+- The concept_id for a concept will **never** change **but** whether it is considered standard **may** change
+- New concepts and mappings may be added with future releases
+- A concept_id of 0 means "no concept"
+
+#### Concept Relationship
 Let's return to a question we asked earlier: How do you map non-standard to standard? We now understand the benefits of standardization, but we need some way
 to actually do it. This is the main purpose for the concept_relationship table, though it defines other relationships too (not just mappings to standard).
 
@@ -384,9 +493,11 @@ Relationships are symmetrical. For instance, the ICD9 850.0 code for concussion 
 has a 'Maped from' relationship with ICD9 850.0. 
 
 There are lots of valid relationships, and you can look them all up on your own in the documentation and the reference table, but we will just cover the most common. 
-Quoting from the Book of ODHSI:
+Quoting in part from the Book of ODHSI:
 - **'Maps to' and 'Mapped from'**: Mapping to Standard Concepts. Standard Concepts are mapped to themselves, non-standard concepts to Standard Concepts. Most non-standard and all Standard Concepts have this relationship to a Standard Concept. The former are stored in *_SOURCE_CONCEPT_ID, and the latter in the *_CONCEPT_ID fields. Classification concepts are not mapped.
 - **'Maps to value' and 'Value mapped from'**: Mapping to a concept that represents a Value to be placed into the VALUE_AS_CONCEPT_ID fields of the MEASUREMENT and OBSERVATION tables.
+- **'Is a' and 'Subsumes'**: Mapping to a parent or child concept. The 'Is a' relationship maps a concept to a parent concept of a more general umbrella category. The 'Subsumes'
+relationship maps a concept to a child concept which is more specific. 
 
 Let's have a look at the 'Maps to' relationship first. Say we want to get a list of all standard conditions and, for each one, we want to see the 
 conditions that map to it
@@ -431,7 +542,21 @@ WHERE cr.concept_id_1 = (
 ```
 
 Now let's look at the Maps to value relationship. This is used because **some** concepts are not merely a **property**, 
-but also a **categorical value**. A categorical value is basically just a non-numeric value such as 
+but also a **categorical value** (non-numeric) that we may want to use in the value_as_concept_id fields of the observation or measurement tables. 
+
+For example, say your source records ICD10CM R77.0 "Abnormality of albumin" for a patient. Let's say that their albumin level was 7 g/dL.
+This is a measurement of the albumin level of the blood so
+it would be inserted into the measurement table. If you look at this code in the concept_relationship table, you will notice that it 'Maps to' 
+SNOMED 26758005 "Albumin measurement", which has concept_id 4097664 and is in the "Measurement" domain. So we will use 4097664 for the measurement_concept_id field
+of the measurement table. There is also a column for "value_as_number" on the measurement table, so we will put 7 here. Notice there is a unit_concept_id
+field (yes, units are concepts too) so we will use 8713, which is the concept_id for the unit 'g/dL'. But how do we indicate that 7 g/dL is considered
+an "abnormal" level for albumin? Well, there is another field called "value_as_concept" that we can use for that. Notice that ICD10CM R77.0 "Abnormality of albumin" has a 
+'Maps to value' relationship with SNOMED 263654008, which has concept_id 4135493. Thus, we will use 4135493 as the value_as_concept_id. 
+
+All concepts with a 'Maps to value' relationship will have a corresponding 'Maps to' relationship with a standard concept **in either the measurement or observation domain**. 
+You would use that standard concept in the {measurement|observation}_concept_id field. However, the cooresponding value concept can be of any domain. Thus, considering our example
+above, the value we used for the measurement_concept_id field was of the domain "Measurement". However, you will notice that the concept_id we used for the value_as_concept_id
+field is in the domain "Spec Disease Status", not 'Measurement'.
 
 ```sql
 SELECT TOP 100
@@ -448,3 +573,12 @@ INNER JOIN cdm.CONCEPT AS c ON c.concept_id = cr.concept_id_1
 INNER JOIN cdm.CONCEPT AS c2 ON c2.concept_id = cr.concept_id_2
 WHERE cr.relationship_id = 'Maps to value';
 ```
+
+#### Concept Ancestor
+The concept_ancestor table defines ancestor/descendant relationships. It is built automatically from the concept_relationship table's 'Is a' and 'Subsumes'
+relationships. The concept_relationship table only stores parent/child relationships, but the concept_ancestor table stores higher level ancestory (grandparent, grandchild, etc.).
+
+## Conclusion
+Now, there are, of course, many other tables in the CDM. There are tables for capturing periods of time when a patient is exposed to a particular drug 
+or has a particular condition (drug_era, condition_era), health and economic data (payer_plan_period, cost), health system data tables (location, care_site, provider)
+and more. However, I think we have gone over enough for you to understand these by simply reviewing the CDM documentation so I will not waste space here. 
