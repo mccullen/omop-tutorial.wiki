@@ -94,6 +94,8 @@ the visit_occurrence table. For example, a single visit can have many
 condition_occurrences (diagnoses), drug_exposures, measurements, observations,
 notes, etc.
 
+![Person Centric with Vitis ER Diagram](images/person-centric-w-visit.png)
+
 Essentially, a person can have many visits and each visit can have many conditions, 
 procedures, observations, measurements, and drug exposures. 
 
@@ -120,7 +122,7 @@ within the same visit.
 
 #### References to Clinical Event Tables
 Some tables also link to the clinical event tables. For example, the 
-observation table has a field called observation_event_id that references
+observation table (which is itself a clinical event table) has a field called observation_event_id that references
 a clinical event table. Which one? There is another field called 
 obs_event_field_concept_id that references the concept table (more on the
 concept table later) to tell you which one. Thus, the event_id reference fields
@@ -134,6 +136,8 @@ foreign key constraint since they can reference multiple different tables.
 The standardized vocabularies are the **only** tables that come populated through
 the Athena download link. Probably **the most important table to understand is the concept table**. If you can understand it and its relationship to other tables, 
 the rest of the CDM begins to make sense. 
+
+![Standardized Vocabularies](images/std-vocab.png)
 
 #### The Concept Table
 To understand the concept table, let's revisit our query where we get the list of conditions for patient 728.
@@ -208,6 +212,38 @@ table references the concept table for 4 distinct concepts via a foreign key to 
 2. **condition_status_concept_id**: Status (admitting diagnosis, final diagnosis, etc.)
 3. **condition_type_concept_id**: Type (inpatient, outpatient)
 4. **condition_source_concept_id**: Source Condition (The condition as recorded in the source (native) database)
+
+![Condition Occurrence to Concept ER Diagram](images/condition-occurrence-to-concept.png)
+
+Let's quickly look at the concept_names and domains of all these concepts
+```sql
+SELECT
+	-- condition concept name/domain
+	c.concept_name AS condition,
+	c.domain_id AS condition_domain_id,
+
+	-- status concept name/domain
+	c2.concept_name AS "status",
+	c2.domain_id AS status_domain_id,
+
+	-- type concept name/domain
+	c3.concept_name AS "type",
+	c3.domain_id AS type_domain_id, 
+
+	-- source concept name/domain
+	c4.concept_name AS source,
+	c4.domain_id AS source_domain_id
+FROM cdm.CONDITION_OCCURRENCE AS co
+	INNER JOIN cdm.VISIT_OCCURRENCE AS vo ON vo.visit_occurrence_id = co.visit_occurrence_id
+	INNER JOIN cdm.PERSON AS p ON p.person_id = co.person_id
+	-- Join to the concept table to get details on this condition, once for each domain
+	INNER JOIN cdm.CONCEPT AS c ON c.concept_id = co.condition_concept_id
+	INNER JOIN cdm.CONCEPT AS c2 ON c2.concept_id = co.condition_status_concept_id
+	INNER JOIN cdm.CONCEPT AS c3 ON c3.concept_id = co.condition_type_concept_id
+	INNER JOIN cdm.CONCEPT AS c4 ON c4.concept_id = co.condition_source_concept_id
+WHERE p.person_id = 728
+ORDER BY condition_start_datetime;
+```
 
 Let's have a look at these one by one. The condition_source_concept_id is a special case that we will address later. For now,
 we will just consider the first two.
@@ -487,6 +523,8 @@ between the types of lookup data (condition, procedure, drug, etc.).
 - New concepts and mappings may be added with future releases
 - A concept_id of 0 means "no concept"
 
+![Concept Table ER Summary](images/condition-concept-lookups.png)
+
 #### Concept Relationship
 Let's return to a question we asked earlier: How do you map non-standard to standard? We now understand the benefits of standardization, but we need some way
 to actually do it. This is the main purpose for the concept_relationship table, though it defines other relationships too (not just mappings to standard).
@@ -561,22 +599,6 @@ All concepts with a 'Maps to value' relationship will have a corresponding 'Maps
 You would use that standard concept in the {measurement|observation}_concept_id field. However, the cooresponding value concept can be of any domain. Thus, considering our example
 above, the value we used for the measurement_concept_id field was of the domain "Measurement". However, you will notice that the concept_id we used for the value_as_concept_id
 field is in the domain "Spec Disease Status", not 'Measurement'.
-
-```sql
-SELECT TOP 100
-	cr.concept_id_1, c.concept_name, c.domain_id, cr.concept_id_2, c2.concept_name, c.domain_id, 
-	(
-		SELECT 
-			STRING_AGG(CAST(CAST(cr2.concept_id_2 AS VARCHAR) + '#' + c3.concept_name AS VARCHAR(MAX)), ',') 
-		FROM cdm.CONCEPT_RELATIONSHIP AS cr2
-		INNER JOIN cdm.CONCEPT AS c3 ON c3.concept_id = cr2.concept_id_2
-		WHERE cr2.concept_id_1 = cr.concept_id_1 AND cr2.relationship_id = 'Maps to'
-	)
-FROM cdm.CONCEPT_RELATIONSHIP AS cr
-INNER JOIN cdm.CONCEPT AS c ON c.concept_id = cr.concept_id_1
-INNER JOIN cdm.CONCEPT AS c2 ON c2.concept_id = cr.concept_id_2
-WHERE cr.relationship_id = 'Maps to value';
-```
 
 #### Concept Ancestor
 The concept_ancestor table defines ancestor/descendant relationships. It is built automatically from the concept_relationship table's 'Is a' and 'Subsumes'
