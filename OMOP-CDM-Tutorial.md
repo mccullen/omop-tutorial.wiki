@@ -140,9 +140,13 @@ the rest of the CDM begins to make sense.
 ![Standardized Vocabularies](images/std-vocab.png)
 
 #### The Concept Table
+The Concept table is basically a massive lookup/reference table for all concepts with a domain_id
+field to indicate which columns/tables can reference it. 
+
 To understand the concept table, let's revisit our query where we get the list of conditions for patient 728.
 
 ```sql
+-- Get conditions for patient 728
 SELECT *
 FROM cdm.CONDITION_OCCURRENCE AS co
 	INNER JOIN cdm.VISIT_OCCURRENCE AS vo ON vo.visit_occurrence_id = co.visit_occurrence_id
